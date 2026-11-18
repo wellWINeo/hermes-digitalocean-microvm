@@ -1,0 +1,23 @@
+# Offline development checks
+
+This repository currently contains a controller library foundation, not an installed Hermes backend or terminal backend. Step 1 does not provide terminal exec/file-transfer capabilities. All tests are offline; loopback tests may bind only `127.0.0.1`. Do not supply cloud credentials or run live API calls.
+
+```sh
+uv sync --locked --dev
+mkdir -p .test-state/pytest-base
+TMPDIR="$PWD/.test-state" TMP="$PWD/.test-state" TEMP="$PWD/.test-state" \
+  uv run pytest --basetemp="$PWD/.test-state/pytest-base"
+uv run ruff check src tests
+uv run ruff format --check src tests
+uv build
+```
+
+Use `.test-state/` for all host scratch and subprocess state. Never use `/tmp` in project tests or generated paths. `TMPDIR`, `TMP`, `TEMP` and pytest `--basetemp` are explicitly directed to `.test-state/` in test commands. Evidence classes must be kept separate: mocked/injected unit tests, real loopback HTTP, real local filesystem/process tests, installed-Hermes integration, and live cloud evidence. Evidence is reported by class, not combined: mocked/injected unit tests (including deterministic API/state seams), real loopback HTTP, and real local filesystem/process tests have been run by the offline pytest suite. Installed-Hermes integration and live cloud evidence have not been run; they are not prerequisites for these offline commands. No cloud credentials, paid resources, or non-loopback application requests are used.
+
+Configuration accepts an OCI image reference, lowercase region slug, documented CPU/MiB pairs, integer idle timeout 30–14400 seconds, tuple of at most 50 unique-normalized destinations, and local capacity 1–16. Unknown constructor keys/modes are rejected by Python's dataclass constructor; no secret, credential source, environment passthrough, VPC, checkpoint or persistent mode is accepted. OCI digest references must use `sha256:` plus 64 lowercase hex characters. Egress permits exact DNS names/wildcards and globally routable IPv4; duplicate normalized rules collapse. DNS is never resolved: hostname policy does not prevent DNS rebinding or prove a hostname resolves publicly. DigitalOcean's registry behavior may include platform-managed egress exceptions; this library does not infer additional allowlist rules. The API's egress policy is proxy-dependent HTTP(S), not a full control-plane isolation boundary.
+
+Options preflight uses a freshly injected options callable, validates required feature flags, size/region, binary byte ceilings and idle/capacity maxima, and invokes its injected create callable only after success. Account limits are advisory and cannot reserve account-wide quota against other clients. The options fixture is synthetic/document-derived, not a captured response.
+
+An uncertain create can be investigated with read-only `reconcile_uncertain`: it uses bounded list pagination filtered by region/generated name/intent tag, then exact-compares the full generated name, both opaque markers, region, source and size locally (the provider name filter is substring-based). Results are descriptors only; neither a single candidate nor a forged/copied marker grants ownership. Zero matches remain unresolved, one is `candidate_unverified`, multiple are `ambiguous`, and incomplete pagination returns no candidates. Reconciliation never adopts, creates, resumes or deletes, and later list observations may reveal a candidate that was not visible initially. Escalate unresolved or ambiguous intents to the resource/account owner for manual investigation; an orphan VM may continue incurring storage and other applicable charges. Do not clear the durable reservation or delete by tag/name as a shortcut.
+
+Durable state requires Linux filesystem semantics and a trusted OS user/profile directory. Atomic writes use unbuffered `os.write` (there is no userspace flush stage), then file `fsync`, same-directory replace and directory `fsync`. Persistence errors are recoverable state failures, not permission to send a create request or release a reservation; the caller must inspect/retry state conservatively. If a write fails after replace (including directory-fsync failure), that record is marked uncertain in the live store and continues consuming capacity even if its visible phase says `deleted`. A successful later durable write clears that uncertainty. No automatic eviction occurs, including for deleted tombstones, and the 1024-record bound fails closed. The model does not defend against a process controlling the same OS user. Credential binding is profile-keyed: token rotation intentionally fails closed and does not transfer cleanup authority; preserve old pending state and escalate rather than deleting by tags or assuming the rotated token owns resources.

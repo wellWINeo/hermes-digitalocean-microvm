@@ -1,0 +1,41 @@
+name: Offline checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package-tests-lint:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TMPDIR: ${{ github.workspace }}/.test-state
+      TMP: ${{ github.workspace }}/.test-state
+      TEMP: ${{ github.workspace }}/.test-state
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: astral-sh/setup-uv@v6
+      - name: Prepare repository scratch
+        run: mkdir -p .test-state/pytest-base
+      - name: Install locked development tools
+        run: uv sync --locked --dev
+      - name: Build and smoke-install package
+        run: |
+          uv build
+          mkdir -p .test-state/package-install
+          uv pip install --no-deps --target .test-state/package-install dist/*.whl
+          PYTHONPATH="$PWD/.test-state/package-install" uv run python -c 'import hermes_digitalocean_microvm'
+      - name: Run full offline test suite
+        run: uv run pytest --basetemp="$PWD/.test-state/pytest-base"
+      - name: Ruff lint
+        run: uv run ruff check src tests
+      - name: Ruff format check
+        run: uv run ruff format --check src tests

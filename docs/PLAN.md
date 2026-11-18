@@ -36,7 +36,7 @@ Acceptance: CLI safety paths/cleanup failure tests, package/install/plugin check
 Sol (gpt-6.1-sol) specification → fresh GLM-5.3 approval → Luna (gpt-6-luna medium) implementation → fresh GLM-5.3 full review → coordinator tests/diff/security verification → PR → green CI → squash merge → verify remote main → next feature. Send concise Russian summary of each approved specification and key decisions.
 
 ## External gates
-Current GitHub token cannot create repositories (403 via GraphQL and REST). Requested private repo wellWINeo/hermes-digitalocean-microvm must be created/authorized by owner. Proceed locally only through current feature readiness, then stop at PR gate; do not skip to next feature.
+Private repository created by owner and verified: https://github.com/wellWINeo/hermes-digitalocean-microvm . Initial documentation main commit pushed and exact remote SHA verified. Earlier create permission 403 is resolved by owner-created repository; ordinary push access is available.
 DigitalOcean token/features and spend permission are not available: paid live smoke is blocked, not simulated as success.
 
 ## Evidence

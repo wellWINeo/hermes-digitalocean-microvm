@@ -1,0 +1,22 @@
+{
+  "name": "example-microvm",
+  "region": "mkc1",
+  "size": {"cpu": 1, "memory": 2048},
+  "source": {"oci_ref": "docker.io/library/python:3.13-slim"},
+  "egress_policy": {
+    "default_action": "deny",
+    "rules": [
+      {"domain": "api.example.com"},
+      {"domain": "*.example.org"},
+      {"ip": "203.0.113.5"}
+    ],
+    "credentials": [
+      {
+        "host": "api.example.com",
+        "path_prefix": "/v1",
+        "scheme": "bearer",
+        "secret": "<your-api-key>"
+      }
+    ]
+  }
+}
