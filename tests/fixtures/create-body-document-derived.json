@@ -1,0 +1,25 @@
+{
+  "name": "hm-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "region": "mkc1",
+  "size": {"cpu": 1, "memory": 2048},
+  "source": {"oci_ref": "docker.io/library/python:3.13-slim"},
+  "networking": "public",
+  "ingress": false,
+  "auto_resume": true,
+  "auto_pause": {"idle_timeout": "300s"},
+  "egress_policy": {
+    "default_action": "deny",
+    "rules": [
+      {"domain": "api.example.com"},
+      {"domain": "*.example.org"},
+      {"ip": "8.8.8.8"}
+    ],
+    "credentials": []
+  },
+  "insights_enablement": {"metrics": false, "logs": false, "traces": false},
+  "tags": [
+    "hermes-domicrovm",
+    "hm-profile-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "hm-intent-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ]
+}

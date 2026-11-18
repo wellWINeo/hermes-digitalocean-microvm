@@ -1,0 +1,1 @@
+{"features":[{"name":"exec_pty","enabled":true},{"name":"file_transfer","enabled":true},{"name":"egress_policy","enabled":true}],"sizes":[{"cpu":1,"memory":2048,"disk":10,"regions":["mkc1"],"available":true}],"account_limits":{"max_total_count":4,"max_memory_bytes":8589934592,"max_disk_bytes":107374182400,"max_idle_timeout_seconds":3600}}
